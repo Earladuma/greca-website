@@ -1,0 +1,367 @@
+/* Home.css — Premium standalone stylesheet for GRECA (Option C: animated hero + elegant dividers)
+ *
+ * Usage:
+ * - Save as: src/pages/Home.css
+ * - The page (Home.jsx) expects media in: public/greca/hero-video.mp4 and images in public/greca or public/uploads
+ * - Downloadable organization profile (uploaded file) is available at local path:
+ *     /mnt/data/Greca Greca Mini profile spread (1).pdf
+ *   (If you want the file served by the site, copy it into public/assets/greca-profile.pdf and update links.)
+ *
+ * Design notes:
+ * - No external frameworks required.
+ * - Fully responsive, uses CSS grid/flex only.
+ * - Includes parallax-like hero, reveal animations, wave & curve dividers, glassy cards, and accessible focus states.
+ */
+
+/* -------------------------
+   Root variables & reset
+   ------------------------- */
+:root{
+  --max-container: 1200px;
+  --accent: #0ea5a4;        /* primary green */
+  --accent-dark: #0b948f;
+  --muted: #6b7280;         /* neutral gray */
+  --bg: #f7fafc;            /* page background */
+  --card: #ffffff;
+  --glass: rgba(255,255,255,0.72);
+  --shadow-lg: 0 20px 50px rgba(2,6,23,0.12);
+  --shadow-sm: 0 8px 20px rgba(2,6,23,0.06);
+  --radius: 14px;
+  --gutter: 1.125rem;
+  --ease: cubic-bezier(.15,.9,.2,1);
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html,body,#root { height: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  color: #0f172a;
+  line-height: 1.45;
+}
+
+/* -------------------------
+   Container helpers
+   ------------------------- */
+.container {
+  width: min(96%, var(--max-container));
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: var(--gutter);
+  padding-right: var(--gutter);
+}
+
+.section { padding: 3.25rem 0; }
+
+/* -------------------------
+   Hero / Video background
+   ------------------------- */
+.hero {
+  position: relative;
+  min-height: 72vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(180deg, rgba(2,6,23,0.18), rgba(2,6,23,0.06));
+}
+
+.hero-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: center;
+  will-change: transform, opacity;
+  transition: transform 1.2s var(--ease), opacity 0.8s var(--ease);
+  z-index: 0;
+  filter: contrast(1.05) brightness(0.7) saturate(1.05);
+}
+
+/* Fallback image: place hero-fallback.jpg in public if autoplay blocked */
+.hero-fallback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+  display: none; /* toggled by JS/CSS when video not available */
+}
+
+/* subtle overlay to improve text contrast */
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(2,6,23,0.42), rgba(2,6,23,0.12) 45%, rgba(2,6,23,0.48));
+  pointer-events: none;
+}
+
+/* hero inner content */
+.hero-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  max-width: 980px;
+  padding: calc(var(--gutter) * 1.25);
+  color: #fff;
+}
+
+.hero-content h1 {
+  margin: 0;
+  font-size: clamp(1.8rem, 3.8vw, 3.6rem);
+  line-height: 1.02;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-shadow: 0 12px 30px rgba(2,6,23,0.55);
+}
+
+.hero-content p {
+  margin-top: 1rem;
+  max-width: 46rem;
+  margin-left: auto;
+  margin-right: auto;
+  color: rgba(255,255,255,0.92);
+  font-size: clamp(0.98rem, 1.2vw, 1.05rem);
+}
+
+/* hero CTAs */
+.hero-buttons { margin-top: 1.25rem; display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  border-radius: 10px;
+  padding: 0.68rem 1rem;
+  font-weight: 700;
+  transition: transform .22s var(--ease), box-shadow .22s var(--ease), background-color .18s var(--ease);
+  box-shadow: var(--shadow-sm);
+}
+.btn:focus { outline: 3px solid rgba(14,165,164,0.18); outline-offset: 3px; }
+
+.btn-primary {
+  background: linear-gradient(180deg, var(--accent), var(--accent-dark));
+  color: #fff;
+}
+.btn-primary:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+
+.btn-secondary {
+  background: rgba(255,255,255,0.12);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.12);
+}
+.btn-secondary:hover { background: rgba(255,255,255,0.16); transform: translateY(-3px); }
+
+/* subtle scroll hint */
+.hero-scroll {
+  display: inline-flex;
+  gap: .5rem;
+  margin-top: 1.6rem;
+  align-items: center;
+  color: rgba(255,255,255,0.85);
+  font-weight: 700;
+}
+
+/* wave divider (bottom of hero) */
+.wave-divider {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  z-index: 2;
+  pointer-events: none;
+  transform: translateZ(0);
+}
+
+/* -------------------------
+   Cards, grids, helpers
+   ------------------------- */
+.card {
+  background: var(--card);
+  border-radius: 12px;
+  padding: 1.125rem;
+  box-shadow: var(--shadow-sm);
+  transition: transform .32s var(--ease), box-shadow .32s var(--ease);
+}
+.card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); }
+
+.section-title {
+  font-size: clamp(1.15rem, 1.6vw, 1.3rem);
+  font-weight: 800;
+  margin: 0 0 0.85rem 0;
+}
+
+/* REVEAL ANIMATIONS (JS toggles .active) */
+.reveal { opacity: 0; transform: translateY(18px); transition: all 680ms var(--ease); will-change: transform, opacity; }
+.reveal.active { opacity: 1; transform: translateY(0); }
+
+/* -------------------------
+   Stats / Achievements
+   ------------------------- */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+.stat-number {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--accent);
+}
+.stat-text { color: var(--muted); margin-top: .45rem; }
+
+/* -------------------------
+   Vision / Mission / Values
+   ------------------------- */
+.vm-card {
+  padding: 1.1rem;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(14,165,164,0.03), rgba(14,165,164,0.01));
+  box-shadow: var(--shadow-sm);
+}
+.vm-card h3 { margin: 0 0 .4rem 0; font-size: 1.05rem; font-weight: 800; }
+.vm-card p { margin: 0; color: var(--muted); }
+
+.values-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 0.75rem;
+  margin-top: .85rem;
+}
+.value-card {
+  background: linear-gradient(180deg, rgba(14,165,164,0.04), rgba(14,165,164,0.01));
+  border-radius: 10px;
+  padding: 0.65rem;
+  color: var(--muted);
+  font-weight: 700;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+}
+
+/* -------------------------
+   Programs grid
+   ------------------------- */
+.programs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.program-card h4 { margin: 0 0 .5rem 0; font-weight: 800; }
+.program-card p { margin: 0; color: var(--muted); font-size: .95rem; }
+.program-card .learn-more { margin-top: .85rem; display:inline-block; color: var(--accent); font-weight: 800; text-decoration: none; }
+
+/* -------------------------
+   Case study / Gallery
+   ------------------------- */
+.case-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+.case-gallery { display:flex; flex-direction:column; gap: .6rem; }
+.case-gallery .grid-2 { display:grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.case-gallery img { width: 100%; height: 160px; object-fit: cover; border-radius: 10px; box-shadow: var(--shadow-sm); }
+.case-gallery img.span { height: 330px; grid-column: span 2; }
+
+/* -------------------------
+   Team grid & partners
+   ------------------------- */
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+.member img { width: 100%; height: 180px; object-fit: cover; border-radius: 10px; }
+.member h4 { margin: .5rem 0 0 0; font-size: 1rem; font-weight: 800; }
+.member small { color: var(--muted); }
+
+/* partners */
+.partners { display:flex; gap:1rem; align-items:center; padding-top: .6rem; }
+.partners img { height: 44px; object-fit: contain; filter: grayscale(0.05); opacity: .96; }
+
+/* -------------------------
+   CTA section
+   ------------------------- */
+.cta-section {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap: 1rem;
+  padding: 1.25rem;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(14,165,164,0.03), rgba(255,255,255,0.02));
+  box-shadow: var(--shadow-sm);
+}
+.cta-section h2 { margin:0; font-size:1.15rem; font-weight:800; }
+.cta-buttons { display:flex; gap:.6rem; }
+
+/* -------------------------
+   Footer
+   ------------------------- */
+.footer {
+  padding: 2rem 0;
+  background: #071129;
+  color: rgba(230,238,248,0.95);
+}
+.footer .container { display:flex; gap:2rem; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; }
+.footer img { height: 42px; object-fit:contain; }
+.footer small { display:block; margin-top:1rem; color: rgba(230,238,248,0.6); }
+
+/* -------------------------
+   Dividers: wave & curves
+   ------------------------- */
+.divider-wave, .divider-curve {
+  width: 100%;
+  overflow: hidden;
+  line-height: 0;
+}
+.divider-wave svg, .divider-curve svg { display:block; width: 100%; height: auto; }
+
+/* large curve for section transitions */
+.divider-curve svg path { fill: #fff; }
+
+/* -------------------------
+   Responsive tweaks
+   ------------------------- */
+@media (max-width: 980px) {
+  .stats-grid { grid-template-columns: repeat(1, 1fr); }
+  .case-grid { grid-template-columns: 1fr; }
+  .team-grid { grid-template-columns: repeat(2, 1fr); }
+  .hero-content { padding: 2rem; }
+  .hero-title { font-size: clamp(1.6rem, 4.2vw, 2.4rem); }
+  .cta-section { flex-direction: column; align-items: flex-start; }
+}
+
+@media (max-width: 640px) {
+  .programs-grid { grid-template-columns: 1fr; }
+  .values-grid { grid-template-columns: 1fr; }
+  .nav-links { display:none; } /* assume you'll implement mobile nav separately */
+  .btn { padding: .6rem .9rem; border-radius: 9px; font-size: 0.95rem; }
+  .hero { min-height: 58vh; }
+}
+
+/* -------------------------
+   Accessibility & small helpers
+   ------------------------- */
+a { color: inherit; }
+.learn-more:focus, .btn:focus { outline: 3px solid rgba(14,165,164,0.18); outline-offset: 3px; border-radius: 8px; }
+.small { font-size: .92rem; }
+.caption { color: var(--muted); font-size: .92rem; margin-top: .6rem; }
+
+/* -------------------------
+   Optional: smooth parallax transform controlled by JS
+   (JS can set style: transform: translateY(-Xpx) on .hero-video for parallax)
+   ------------------------- */
